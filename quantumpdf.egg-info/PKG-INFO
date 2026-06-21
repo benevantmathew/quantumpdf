@@ -1,0 +1,48 @@
+Metadata-Version: 2.4
+Name: quantumpdf
+Version: 0.2.0
+Summary: QuantumPDF desktop tools for merging, subsetting, decoding, and converting PDFs.
+Author-email: Benevant Mathew <benevantmathewv@gmail.com>
+License-Expression: MIT
+Project-URL: Homepage, https://github.com/benevantmathew/pdf_editor
+Classifier: Programming Language :: Python :: 3
+Classifier: Natural Language :: English
+Classifier: Operating System :: OS Independent
+Classifier: Topic :: Multimedia :: Graphics :: Graphics Conversion
+Classifier: Topic :: Office/Business
+Classifier: Topic :: Utilities
+Requires-Python: >=3.13
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Requires-Dist: img2pdf>=0.6.1
+Requires-Dist: pikepdf>=10.5.1
+Requires-Dist: pillow>=11.0.0
+Requires-Dist: pymupdf>=1.27.2.3
+Requires-Dist: pypdf2>=3.0.1
+Dynamic: license-file
+
+# QuantumPDF
+
+QuantumPDF (`quantumpdf`) is a desktop GUI toolkit for common PDF operations.
+
+Features:
+- Merge multiple PDFs
+- Extract selected pages from a PDF
+- Decode password-protected PDFs
+- Convert PDF pages to images
+
+Install:
+
+```bash
+pip install quantumpdf
+quantumpdf
+```
+
+Metadata commands:
+
+```bash
+quantumpdf --version
+quantumpdf --author
+quantumpdf --email
+quantumpdf --date
+```

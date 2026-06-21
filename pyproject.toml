@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantumpdf"
+dynamic = ["version"]
+description = "QuantumPDF desktop tools for merging, subsetting, decoding, and converting PDFs."
+readme = { file = "README.md", content-type = "text/markdown" }
+license = "MIT"
+authors = [
+    { name = "Benevant Mathew", email = "benevantmathewv@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "img2pdf>=0.6.1",
+    "pikepdf>=10.5.1",
+    "pillow>=11.0.0",
+    "pymupdf>=1.27.2.3",
+    "pypdf2>=3.0.1",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Topic :: Multimedia :: Graphics :: Graphics Conversion",
+    "Topic :: Office/Business",
+    "Topic :: Utilities",
+]
+
+[project.scripts]
+quantumpdf = "quantumpdf.main:main"
+
+[project.urls]
+Homepage = "https://github.com/benevantmathew/quantumpdf"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["quantumpdf", "quantumpdf.*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "quantumpdf.version.__version__" }
+
+[dependency-groups]
+dev = [
+    "build>=1.1.1",
+    "setuptools>=68.0.0",
+    "twine>=4.0.2",
+    "wheel>=0.42.0",
+]
