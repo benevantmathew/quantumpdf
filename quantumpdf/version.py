@@ -5,7 +5,7 @@ Author: Benevant Mathew
 Date: 2026-06-21
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __app_name__ = "QuantumPDF"
 __app_folder__ = "quantumpdf"
 __author__ = "Benevant Mathew"

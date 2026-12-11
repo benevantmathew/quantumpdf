@@ -1,4 +1,5 @@
-# Unreleased
+# v0.3.0
+    11 December 2026
     Added:
         dark/light GUI theme (dark by default)
         ~/.config/quantumpdf/settings.json for theme, font and window settings
