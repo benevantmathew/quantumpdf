@@ -26,6 +26,9 @@ def parse_arguments():
     parser.add_argument("-a", "--author", action="store_true")
     parser.add_argument("-e", "--email", action="store_true")
     parser.add_argument("-d", "--date", action="store_true")
+    parser.add_argument("--theme", choices=["dark", "light"])
+    parser.add_argument("--font_size", type=int)
+    parser.add_argument("--zoom", "--tk_scaling", dest="tk_scaling", type=float)
 
     return parser.parse_args()
 
@@ -54,7 +57,13 @@ def main() -> None:
         print(f"Release Date {__release_date__}")
         sys.exit(0)
 
-    run_gui()
+    run_gui(
+        {
+            "theme": args.theme,
+            "font_size": args.font_size,
+            "tk_scaling": args.tk_scaling,
+        }
+    )
 
 
 if __name__ == "__main__":

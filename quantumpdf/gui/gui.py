@@ -9,46 +9,55 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from quantumpdf.application.config import dpi_value
+from quantumpdf.common.basic_functions.settings import get_user_settings_path, load_ui_settings
 from quantumpdf.common.pdf_functions.pikepdf_funs import decode_pdf
 from quantumpdf.common.pdf_functions.pypdf2_funs import merge_pdfs, save_pages_of_pdf
+from quantumpdf.gui.theme import apply_theme
 from quantumpdf.sections.pdf_to_image.main import convert_pdf2images
 from quantumpdf.version import __app_name__, __version__
 
 
 WINDOW_TITLE = f"{__app_name__} v{__version__}"
-WINDOW_SIZE = "780x560"
 
 
 class QuantumPDFApp:
-    def __init__(self, root: tk.Tk):
+    def __init__(self, root: tk.Tk, ui_settings: dict | None = None):
         self.root = root
+        self.ui_settings = ui_settings or load_ui_settings(get_user_settings_path())
         self.merge_files: tuple[str, ...] = ()
         self.subset_file = ""
         self.decode_file = ""
         self.convert_files: tuple[str, ...] = ()
 
         self.root.title(WINDOW_TITLE)
-        self.root.geometry(WINDOW_SIZE)
+        self.root.geometry(f"{self.ui_settings['window_width']}x{self.ui_settings['window_height']}")
         self.root.minsize(720, 520)
 
         self._configure_theme()
         self._build_layout()
 
     def _configure_theme(self) -> None:
-        style = ttk.Style(self.root)
-        style.theme_use("clam")
-        style.configure("App.TFrame", background="#f4f7fb")
-        style.configure("Header.TFrame", background="#172033")
-        style.configure("HeaderTitle.TLabel", background="#172033", foreground="#ffffff", font=("Arial", 22, "bold"))
-        style.configure("HeaderSubTitle.TLabel", background="#172033", foreground="#b6c2d9", font=("Arial", 10))
-        style.configure("Section.TFrame", background="#ffffff", relief="flat")
-        style.configure("SectionTitle.TLabel", background="#ffffff", foreground="#172033", font=("Arial", 15, "bold"))
-        style.configure("Body.TLabel", background="#ffffff", foreground="#263248", font=("Arial", 10))
-        style.configure("Muted.TLabel", background="#ffffff", foreground="#637089", font=("Arial", 9))
-        style.configure("Footer.TLabel", background="#f4f7fb", foreground="#637089", font=("Arial", 9))
-        style.configure("Accent.TButton", font=("Arial", 10, "bold"), padding=(12, 6))
-        style.configure("TNotebook", background="#f4f7fb", borderwidth=0)
-        style.configure("TNotebook.Tab", font=("Arial", 10, "bold"), padding=(14, 8))
+        s = self.ui_settings
+        family = s["font_family"]
+        size = s["font_size"]
+        bg = s["background_color"]
+        section_bg = s["section_background_color"]
+        header_bg = s["header_background_color"]
+
+        # Dark/light base theme for every Tk/ttk widget, then QuantumPDF's own styles.
+        style = apply_theme(self.root, s)
+        style.configure("App.TFrame", background=bg)
+        style.configure("Header.TFrame", background=header_bg)
+        style.configure("HeaderTitle.TLabel", background=header_bg, foreground=s["header_foreground_color"], font=(family, size + 12, "bold"))
+        style.configure("HeaderSubTitle.TLabel", background=header_bg, foreground=s["header_muted_color"], font=(family, size))
+        style.configure("Section.TFrame", background=section_bg, relief="flat")
+        style.configure("SectionTitle.TLabel", background=section_bg, foreground=s["foreground_color"], font=(family, size + 5, "bold"))
+        style.configure("Body.TLabel", background=section_bg, foreground=s["foreground_color"], font=(family, size))
+        style.configure("Muted.TLabel", background=section_bg, foreground=s["muted_foreground_color"], font=(family, size - 1))
+        style.configure("Footer.TLabel", background=bg, foreground=s["muted_foreground_color"], font=(family, size - 1))
+        style.configure("Accent.TButton", font=(family, size, "bold"), padding=(12, 6))
+        style.configure("TNotebook", background=bg, borderwidth=0)
+        style.configure("TNotebook.Tab", font=(family, size, "bold"), padding=(14, 8))
 
     def _build_layout(self) -> None:
         container = ttk.Frame(self.root, style="App.TFrame", padding=14)
@@ -214,9 +223,11 @@ class QuantumPDFApp:
         messagebox.showinfo("Success", f"Images saved under:\n{output_folder}")
 
 
-def main() -> None:
+def main(ui_options: dict | None = None) -> None:
+    ui_settings = load_ui_settings(get_user_settings_path(), ui_options)
     root = tk.Tk()
-    QuantumPDFApp(root)
+    root.tk.call("tk", "scaling", ui_settings["tk_scaling"])
+    QuantumPDFApp(root, ui_settings)
     root.mainloop()
 
 

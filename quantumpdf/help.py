@@ -18,6 +18,15 @@ Options:
     --email, -e        Show email and exit
     --author, -a       Show author and exit
     --date, -d         Show release date and exit
+    --theme {dark,light}
+                       Override the GUI theme for this run (default: dark)
+    --font_size SIZE   Override the GUI font size for this run
+    --zoom SCALE       Override Tk scaling for this run
     (No arguments)     Launch the GUI application
+
+Settings:
+    User-editable GUI settings are created at ~/.config/quantumpdf/settings.json on
+    first launch. Edit that file to choose the persistent theme (dark or light), font
+    and window size. Command-line options only affect the current run.
     """
     print(help_message)

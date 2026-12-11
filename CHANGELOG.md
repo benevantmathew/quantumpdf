@@ -1,3 +1,8 @@
+# Unreleased
+    Added:
+        dark/light GUI theme (dark by default)
+        ~/.config/quantumpdf/settings.json for theme, font and window settings
+        --theme, --font_size and --zoom per-run overrides
 # v0.2.1
     03 June 2025
     Added:

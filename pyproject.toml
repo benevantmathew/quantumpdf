@@ -40,6 +40,9 @@ include-package-data = true
 [tool.setuptools.packages.find]
 include = ["quantumpdf", "quantumpdf.*"]
 
+[tool.setuptools.package-data]
+quantumpdf = ["application/settings.json"]
+
 [tool.setuptools.dynamic]
 version = { attr = "quantumpdf.version.__version__" }
 
