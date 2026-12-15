@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "quantumpdf"
 dynamic = ["version"]
-description = "QuantumPDF desktop tools for merging, subsetting, decoding, and converting PDFs."
+description = "QuantumPDF desktop tools for editing, merging, subsetting, decoding, and converting PDFs."
 readme = { file = "README.md", content-type = "text/markdown" }
 license = "MIT"
 authors = [
@@ -14,7 +14,7 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "img2pdf>=0.6.1",
-    "pikepdf>=10.5.1",
+    "pikepdf>=10.18.4",
     "pillow>=11.0.0",
     "pymupdf>=1.27.2.3",
     "pypdf2>=3.0.1",

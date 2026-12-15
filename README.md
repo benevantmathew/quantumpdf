@@ -1,5 +1,7 @@
 # QuantumPDF
 
+File and folder pickers use Zenity when available, and fall back to Tk otherwise.
+
 QuantumPDF (`quantumpdf`) is a desktop GUI toolkit for common PDF operations.
 
 Features:
@@ -7,6 +9,7 @@ Features:
 - Extract selected pages from a PDF
 - Decode password-protected PDFs
 - Convert PDF pages to images
+- Edit pages from one or more PDFs and export them to a new PDF
 
 Install:
 
@@ -23,6 +26,16 @@ quantumpdf --author
 quantumpdf --email
 quantumpdf --date
 ```
+
+## Edit PDFs
+
+Open the Edit tab and choose **Single PDF** or **Multiple PDFs**. Multi-file
+edits combine the selected documents into one PDF. Click a thumbnail in the
+scrollable page strip to select a page. The controls on the right delete the
+selected page or rotate it by +90°, −90°, +180°, or −180°.
+
+**Export PDF** asks for a folder and filename every time. It does not modify the
+source PDFs. To edit a password-protected PDF, unlock it in the Decode tab first.
 
 ## Dark / Light Theme
 
@@ -59,4 +72,3 @@ Supported themes are `dark` and `light`. Individual colors such as
 `background_color`, `foreground_color`, `input_background_color`,
 `button_background_color` and `accent_color` can also be set in the same `ui` block.
 Command-line options only affect the current run and never rewrite `settings.json`.
-

@@ -10,7 +10,7 @@ def print_help() -> None:
     help_message = """
 Usage: quantumpdf [OPTIONS]
 
-QuantumPDF desktop tools for merging, subsetting, decoding, and converting PDFs.
+QuantumPDF desktop tools for editing, merging, subsetting, decoding, and converting PDFs.
 
 Options:
     --version, -v      Show the version of quantumpdf and exit
@@ -23,6 +23,8 @@ Options:
     --font_size SIZE   Override the GUI font size for this run
     --zoom SCALE       Override Tk scaling for this run
     (No arguments)     Launch the GUI application
+
+GUI pickers use Zenity when available, otherwise Tk.
 
 Settings:
     User-editable GUI settings are created at ~/.config/quantumpdf/settings.json on

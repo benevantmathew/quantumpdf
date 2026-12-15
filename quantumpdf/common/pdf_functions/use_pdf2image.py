@@ -5,7 +5,7 @@ Author: Benevant Mathew
 Date: 2026-06-21
 """
 import os
-import fitz  # pymupdf
+import pymupdf as fitz
 from PIL import Image
 class Pdf2imageCore:
     def __init__(self):

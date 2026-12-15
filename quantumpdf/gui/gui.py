@@ -6,12 +6,14 @@ Date: 2026-06-21
 """
 import tkinter as tk
 from pathlib import Path
-from tkinter import filedialog, messagebox, ttk
+from tkinter import messagebox, ttk
 
+from quantumpdf import file_picker
 from quantumpdf.application.config import dpi_value
 from quantumpdf.common.basic_functions.settings import get_user_settings_path, load_ui_settings
 from quantumpdf.common.pdf_functions.pikepdf_funs import decode_pdf
 from quantumpdf.common.pdf_functions.pypdf2_funs import merge_pdfs, save_pages_of_pdf
+from quantumpdf.gui.edit_tab import EditTab
 from quantumpdf.gui.theme import apply_theme
 from quantumpdf.sections.pdf_to_image.main import convert_pdf2images
 from quantumpdf.version import __app_name__, __version__
@@ -68,7 +70,7 @@ class QuantumPDFApp:
         ttk.Label(header, text=__app_name__, style="HeaderTitle.TLabel").pack(anchor="w")
         ttk.Label(
             header,
-            text=f"PDF merge, subset, decode, and conversion tools • Version {__version__}",
+            text=f"PDF editing, merging, decoding, and conversion • Version {__version__}",
             style="HeaderSubTitle.TLabel",
         ).pack(anchor="w", pady=(3, 0))
 
@@ -79,6 +81,8 @@ class QuantumPDFApp:
         self._build_subset_tab()
         self._build_decode_tab()
         self._build_convert_tab()
+        self.edit_tab = EditTab(self._make_tab("Edit", "Preview, rotate, or delete pages and export a new PDF."),
+                                self.ui_settings)
 
         ttk.Label(container, text=WINDOW_TITLE, style="Footer.TLabel").pack(anchor="e", pady=(8, 0))
 
@@ -104,14 +108,15 @@ class QuantumPDFApp:
         return entry
 
     def _select_pdf_files(self, title: str) -> tuple[str, ...]:
-        files = filedialog.askopenfilenames(title=title, filetypes=[("PDF files", "*.pdf")])
+        files = file_picker.askopenfilenames(parent=self.root, title=title, filetypes=[("PDF files", "*.pdf")])
         return tuple(files) if files else ()
 
     def _select_pdf_file(self, title: str) -> str:
-        return filedialog.askopenfilename(title=title, filetypes=[("PDF files", "*.pdf")])
+        return file_picker.askopenfilename(parent=self.root, title=title, filetypes=[("PDF files", "*.pdf")])
 
     def _save_as_pdf(self, entry: ttk.Entry) -> None:
-        output_file = filedialog.asksaveasfilename(
+        output_file = file_picker.asksaveasfilename(
+            parent=self.root,
             title="Save PDF As",
             defaultextension=".pdf",
             filetypes=[("PDF files", "*.pdf")],
@@ -121,7 +126,7 @@ class QuantumPDFApp:
             entry.insert(0, output_file)
 
     def _select_output_folder(self, entry: ttk.Entry) -> None:
-        output_folder = filedialog.askdirectory(title="Select Output Folder")
+        output_folder = file_picker.askdirectory(parent=self.root, title="Select Output Folder")
         if output_folder:
             entry.delete(0, tk.END)
             entry.insert(0, output_folder)
