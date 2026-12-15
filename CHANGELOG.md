@@ -5,6 +5,7 @@
         per-page deletion and +90°, −90°, +180°, and −180° rotation
         export to a new PDF with a save dialog on every export
         Zenity-first open, folder, and save dialogs across all tabs, with a Tk fallback
+        Edit shortcuts: Delete, K/L to rotate, and Page Up/Page Down to select pages
 
 # v0.3.0
     11 December 2026

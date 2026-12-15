@@ -34,9 +34,33 @@ class EditTab:
         self.thumbnails = {}
         self._build()
         self._update_buttons()
+        self._bind_shortcuts()
         self.tab.bind("<Destroy>", self._destroy)
 
+    def _bind_shortcuts(self):
+        self.window = self.tab.winfo_toplevel()
+        shortcuts = {
+            "<Delete>": self.delete_button.invoke,
+            "<k>": self.rotate_buttons[1].invoke,
+            "<l>": self.rotate_buttons[0].invoke,
+            "<Prior>": lambda: self._select_page(self.selected - 1),
+            "<Next>": lambda: self._select_page(self.selected + 1),
+        }
+
+        def dispatch(action):
+            if self.tab.master.select() == str(self.tab) and self.pages and not self.busy:
+                action()
+                return "break"
+            return None
+
+        self.shortcut_bindings = {
+            sequence: self.window.bind(sequence, lambda _event, action=action: dispatch(action), add="+")
+            for sequence, action in shortcuts.items()
+        }
+
     def _destroy(self, _event):
+        for sequence, binding in self.shortcut_bindings.items():
+            self.window.unbind(sequence, binding)
         self.cancel_export.set()
         for widget, job in ((self.preview, self.preview_job), (self.strip, self.strip_job),
                             (self.tab, self.poll_job)):

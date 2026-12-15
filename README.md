@@ -34,6 +34,9 @@ edits combine the selected documents into one PDF. Click a thumbnail in the
 scrollable page strip to select a page. The controls on the right delete the
 selected page or rotate it by +90°, −90°, +180°, or −180°.
 
+Edit shortcuts: Delete removes the selected page, K rotates it 90° left,
+L rotates it 90° right, and Page Up / Page Down select the previous / next page.
+
 **Export PDF** asks for a folder and filename every time. It does not modify the
 source PDFs. To edit a password-protected PDF, unlock it in the Decode tab first.
 

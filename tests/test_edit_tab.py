@@ -68,6 +68,54 @@ class EditTabTests(unittest.TestCase):
             pick.assert_called_once()
         self.assertTrue(delete.instate(["disabled"]))
 
+    def test_edit_shortcuts_rotate_and_delete_only_when_available(self):
+        edit = self.app.edit_tab
+        export = self.widget("Export PDF")
+        source = self.pdf("shortcuts.pdf", 2)
+        with patch("quantumpdf.file_picker.askopenfilename", return_value=source):
+            self.widget("Single PDF").invoke()
+            self.pump(lambda: export.instate(["!disabled"]))
+
+        def press(key):
+            focus = self.root.focus_get()
+            assert focus is not None
+            focus.event_generate(f"<KeyPress-{key}>")
+            self.root.update()
+
+        self.root.focus_force()
+        self.root.update()
+        press("Prior")
+        self.assertEqual(edit.selected, 0)
+        press("Next")
+        press("Next")
+        self.assertEqual(edit.selected, 1)
+        press("Prior")
+        self.assertEqual(edit.selected, 0)
+        press("k")
+        self.assertEqual(edit.pages[0].rotation, 270)
+        press("l")
+        self.assertEqual(edit.pages[0].rotation, 0)
+
+        self.notebook.select(0)
+        press("Delete")
+        press("l")
+        self.assertEqual([(page.index, page.rotation) for page in edit.pages], [(0, 0), (1, 0)])
+        self.notebook.select(self.tab)
+        edit.busy = True
+        edit._update_buttons()
+        press("Delete")
+        press("l")
+        self.assertEqual([(page.index, page.rotation) for page in edit.pages], [(0, 0), (1, 0)])
+        edit.busy = False
+        edit._update_buttons()
+
+        edit.strip.focus_force()
+        press("Right")
+        self.assertEqual(edit.selected, 1)
+        press("Delete")
+        press("Delete")
+        self.assertEqual([page.index for page in edit.pages], [0])
+
     def test_multiple_file_picker_edit_and_prompt_on_every_export(self):
         first = self.pdf("first.pdf", 2)
         second = self.pdf("second.pdf", 2)
