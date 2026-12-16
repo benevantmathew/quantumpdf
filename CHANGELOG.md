@@ -1,9 +1,11 @@
 # v1.1.0
     16 December 2026
     Added:
-        drag thumbnails to reorder pages, with automatic scrolling near the strip edges
-        right-click a thumbnail or preview to move the page to either end or one position at a time
-        D shortcut to delete the selected page
+        Edit: drag thumbnails to reorder pages; hold near either strip edge to scroll
+        Edit: right-click a thumbnail or the page preview for Move to Front, Move to Back,
+              Move Previous, or Move Next
+        Edit: press D or Delete to remove the selected page; the last page is protected
+        Export preserves the rearranged page order, including pages from multiple PDFs
 
 # v1.0.0
     15 December 2026
