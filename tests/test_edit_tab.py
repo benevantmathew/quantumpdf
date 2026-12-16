@@ -112,7 +112,9 @@ class EditTabTests(unittest.TestCase):
         edit.strip.focus_force()
         press("Right")
         self.assertEqual(edit.selected, 1)
-        press("Delete")
+        press("d")
+        self.assertEqual([page.index for page in edit.pages], [0])
+        press("d")
         press("Delete")
         self.assertEqual([page.index for page in edit.pages], [0])
 
@@ -139,6 +141,16 @@ class EditTabTests(unittest.TestCase):
         edit.page_menu.unpost()
         self.assertEqual([page.index for page in edit.pages], [0, 2, 3, 1])
         self.assertEqual(edit.selected, 3)
+        edit.preview.event_generate("<Button-3>", x=30, y=30)
+        self.assertEqual(str(edit.page_menu.entrycget("Move Next", "state")), "disabled")
+        edit.page_menu.invoke("Move Previous")
+        edit.page_menu.unpost()
+        self.assertEqual([page.index for page in edit.pages], [0, 2, 1, 3])
+        self.assertEqual(edit.selected, 2)
+        edit.preview.event_generate("<Button-3>", x=30, y=30)
+        edit.page_menu.invoke("Move Next")
+        edit.page_menu.unpost()
+        self.assertEqual([page.index for page in edit.pages], [0, 2, 3, 1])
 
     def test_drag_reorders_between_sources_and_export_keeps_new_order(self):
         from quantumpdf.gui.edit_tab import THUMB_WIDTH

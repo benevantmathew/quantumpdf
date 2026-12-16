@@ -47,6 +47,7 @@ class EditTab:
         self.window = self.tab.winfo_toplevel()
         shortcuts = {
             "<Delete>": self.delete_button.invoke,
+            "<d>": self.delete_button.invoke,
             "<k>": self.rotate_buttons[1].invoke,
             "<l>": self.rotate_buttons[0].invoke,
             "<Prior>": lambda: self._select_page(self.selected - 1),
@@ -110,6 +111,8 @@ class EditTab:
                                  activeforeground=self.colors["accent_foreground_color"])
         self.page_menu.add_command(label="Move to Front", command=lambda: self._move_page(self.selected, 0))
         self.page_menu.add_command(label="Move to Back", command=lambda: self._move_page(self.selected, len(self.pages) - 1))
+        self.page_menu.add_command(label="Move Previous", command=lambda: self._move_page(self.selected, self.selected - 1))
+        self.page_menu.add_command(label="Move Next", command=lambda: self._move_page(self.selected, self.selected + 1))
         self.strip.bind("<Left>", lambda _event: self._navigate(-1))
         self.strip.bind("<Right>", lambda _event: self._navigate(1))
         self.strip.bind("<MouseWheel>", lambda e: self.strip.xview_scroll(-1 if e.delta > 0 else 1, "units"))
@@ -172,12 +175,18 @@ class EditTab:
             if index is None:
                 return
             self._select_page(index)
-        self.page_menu.entryconfigure(0, state="normal" if self.selected else "disabled")
-        self.page_menu.entryconfigure(1, state="normal" if self.selected < len(self.pages) - 1 else "disabled")
-        self.page_menu.tk_popup(event.x_root, event.y_root)
+        previous = "normal" if self.selected > 0 else "disabled"
+        following = "normal" if self.selected < len(self.pages) - 1 else "disabled"
+        for label, state in (("Move to Front", previous), ("Move Previous", previous),
+                             ("Move to Back", following), ("Move Next", following)):
+            self.page_menu.entryconfigure(label, state=state)
+        try:
+            self.page_menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            self.page_menu.grab_release()
 
     def _move_page(self, origin, destination):
-        if not self.busy and origin != destination:
+        if not self.busy and origin != destination and 0 <= destination < len(self.pages):
             self.pages.insert(destination, self.pages.pop(origin))
             self._select_page(destination)
 

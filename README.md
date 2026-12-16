@@ -36,9 +36,9 @@ selected page or rotate it by +90°, −90°, +180°, or −180°.
 
 Drag a thumbnail to an insertion marker in the strip to reorder it. Hold near
 either edge to scroll to off-screen pages. Right-click a thumbnail or the page
-preview to move that page to the front or back of the document.
+preview to move that page to the front, to the back, or one position earlier or later.
 
-Edit shortcuts: Delete removes the selected page, K rotates it 90° left,
+Edit shortcuts: Delete or D removes the selected page, K rotates it 90° left,
 L rotates it 90° right, and Page Up / Page Down select the previous / next page.
 
 **Export PDF** asks for a folder and filename every time. It does not modify the

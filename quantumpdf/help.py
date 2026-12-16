@@ -25,9 +25,9 @@ Options:
     (No arguments)     Launch the GUI application
 
 GUI pickers use Zenity when available, otherwise Tk.
-Edit shortcuts: Delete to remove a page, K/L to rotate left/right, and
+Edit shortcuts: Delete or D to remove a page, K/L to rotate left/right, and
 Page Up/Page Down to select the previous/next page. Drag thumbnails to reorder
-pages, or right-click a page to move it to the front or back.
+pages, or right-click a page to move it to either end or one position at a time.
 
 Settings:
     User-editable GUI settings are created at ~/.config/quantumpdf/settings.json on
