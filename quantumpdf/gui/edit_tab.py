@@ -15,6 +15,8 @@ PDF_TYPES = [("PDF files", "*.pdf")]
 THUMB_WIDTH = 94
 THUMB_HEIGHT = 74
 STRIP_HEIGHT = 102
+DRAG_THRESHOLD = 6
+SCROLL_EDGE = 28
 
 
 class EditTab:
@@ -30,6 +32,10 @@ class EditTab:
         self.preview_job = None
         self.strip_job = None
         self.poll_job = None
+        self.drag_scroll_job = None
+        self.drag_origin = None
+        self.drag_x = 0
+        self.drop_slot = None
         self.preview_image = None
         self.thumbnails = {}
         self._build()
@@ -48,7 +54,7 @@ class EditTab:
         }
 
         def dispatch(action):
-            if self.tab.master.select() == str(self.tab) and self.pages and not self.busy:
+            if self.tab.master.select() == str(self.tab) and self.pages and not self.busy and self.drag_origin is None:
                 action()
                 return "break"
             return None
@@ -63,7 +69,7 @@ class EditTab:
             self.window.unbind(sequence, binding)
         self.cancel_export.set()
         for widget, job in ((self.preview, self.preview_job), (self.strip, self.strip_job),
-                            (self.tab, self.poll_job)):
+                            (self.tab, self.poll_job), (self.strip, self.drag_scroll_job)):
             if job is not None:
                 widget.after_cancel(job)
 
@@ -92,9 +98,20 @@ class EditTab:
         self.scrollbar = scrollbar
         self.strip.configure(xscrollincrement=16, xscrollcommand=self._strip_scrolled)
         self.strip.bind("<Configure>", self._schedule_strip)
-        self.strip.bind("<Button-1>", self._select_thumbnail)
-        self.strip.bind("<Left>", lambda _event: self._select_page(self.selected - 1))
-        self.strip.bind("<Right>", lambda _event: self._select_page(self.selected + 1))
+        self.strip.bind("<Button-1>", self._start_drag)
+        self.strip.bind("<B1-Motion>", self._drag)
+        self.strip.bind("<ButtonRelease-1>", self._drop)
+        self.strip.bind("<Escape>", lambda _event: self._cancel_drag())
+        self.strip.bind("<Button-3>", self._show_page_menu)
+        self.preview.bind("<Button-3>", self._show_page_menu)
+        self.page_menu = tk.Menu(self.tab, tearoff=False, background=canvas_bg,
+                                 foreground=self.colors["foreground_color"],
+                                 activebackground=self.colors["accent_color"],
+                                 activeforeground=self.colors["accent_foreground_color"])
+        self.page_menu.add_command(label="Move to Front", command=lambda: self._move_page(self.selected, 0))
+        self.page_menu.add_command(label="Move to Back", command=lambda: self._move_page(self.selected, len(self.pages) - 1))
+        self.strip.bind("<Left>", lambda _event: self._navigate(-1))
+        self.strip.bind("<Right>", lambda _event: self._navigate(1))
         self.strip.bind("<MouseWheel>", lambda e: self.strip.xview_scroll(-1 if e.delta > 0 else 1, "units"))
         self.strip.bind("<Button-4>", lambda _e: self.strip.xview_scroll(-1, "units"))
         self.strip.bind("<Button-5>", lambda _e: self.strip.xview_scroll(1, "units"))
@@ -143,11 +160,85 @@ class EditTab:
         self._refresh_strip()
         self._select_page(0)
 
-    def _select_thumbnail(self, event):
-        self.strip.focus_set()
-        index = int(self.strip.canvasx(event.x)) // THUMB_WIDTH
-        if 0 <= index < len(self.pages):
+    def _thumbnail_at(self, x):
+        index = int(self.strip.canvasx(x) // THUMB_WIDTH)
+        return index if 0 <= index < len(self.pages) else None
+
+    def _show_page_menu(self, event):
+        if self.busy or not self.pages or self.drag_origin is not None:
+            return
+        if event.widget == self.strip:
+            index = self._thumbnail_at(event.x)
+            if index is None:
+                return
             self._select_page(index)
+        self.page_menu.entryconfigure(0, state="normal" if self.selected else "disabled")
+        self.page_menu.entryconfigure(1, state="normal" if self.selected < len(self.pages) - 1 else "disabled")
+        self.page_menu.tk_popup(event.x_root, event.y_root)
+
+    def _move_page(self, origin, destination):
+        if not self.busy and origin != destination:
+            self.pages.insert(destination, self.pages.pop(origin))
+            self._select_page(destination)
+
+    def _navigate(self, step):
+        if self.drag_origin is None:
+            self._select_page(self.selected + step)
+
+    def _start_drag(self, event):
+        if self.busy:
+            return
+        index = self._thumbnail_at(event.x)
+        if index is not None:
+            self.strip.focus_set()
+            self._select_page(index)
+            if len(self.pages) > 1:
+                self.drag_origin = (index, event.x)
+
+    def _insertion_slot(self, x):
+        canvas_x = self.strip.canvasx(x)
+        return min(len(self.pages), max(0, int((canvas_x + THUMB_WIDTH / 2) // THUMB_WIDTH)))
+
+    def _drag(self, event):
+        if self.drag_origin is None:
+            return
+        if self.drop_slot is None and abs(event.x - self.drag_origin[1]) < DRAG_THRESHOLD:
+            return
+        self.drag_x = event.x
+        self.drop_slot = self._insertion_slot(event.x)
+        self._schedule_strip()
+        if self.drag_scroll_job is None:
+            self.drag_scroll_job = self.strip.after(60, self._scroll_during_drag)
+
+    def _scroll_during_drag(self):
+        self.drag_scroll_job = None
+        if self.drop_slot is None:
+            return
+        width = self.strip.winfo_width()
+        step = -1 if self.drag_x < SCROLL_EDGE else 1 if self.drag_x >= width - SCROLL_EDGE else 0
+        if step:
+            self.strip.xview_scroll(step, "units")
+            self.drop_slot = self._insertion_slot(self.drag_x)
+            self._schedule_strip()
+            self.drag_scroll_job = self.strip.after(60, self._scroll_during_drag)
+
+    def _cancel_drag(self):
+        had_marker = self.drop_slot is not None
+        self.drag_origin = self.drop_slot = None
+        if self.drag_scroll_job is not None:
+            self.strip.after_cancel(self.drag_scroll_job)
+            self.drag_scroll_job = None
+        if had_marker:
+            self._schedule_strip()
+
+    def _drop(self, event):
+        if self.drag_origin is None:
+            return
+        origin, _ = self.drag_origin
+        if self.drop_slot is not None and 0 <= event.y < self.strip.winfo_height():
+            slot = self._insertion_slot(event.x)
+            self._move_page(origin, slot - (origin < slot))
+        self._cancel_drag()
 
     def _select_page(self, index):
         if not self.pages:
@@ -221,6 +312,9 @@ class EditTab:
             if image is not None:
                 self.strip.create_image(x + THUMB_WIDTH // 2, 42, image=image)
             self.strip.create_text(x + THUMB_WIDTH // 2, 89, text=str(index + 1), fill=foreground)
+        if self.drop_slot is not None:
+            x = min(len(self.pages) * THUMB_WIDTH - 2, max(2, self.drop_slot * THUMB_WIDTH))
+            self.strip.create_line(x, 2, x, STRIP_HEIGHT - 2, width=4, fill=self.colors["accent_color"])
 
     def _schedule_preview(self, _event=None):
         if self.preview_job is not None:
@@ -265,6 +359,7 @@ class EditTab:
                   on_success=lambda _: messagebox.showinfo("Export complete", f"Saved to:\n{destination}", parent=self.tab))
 
     def _run(self, status, operation, *args, on_success):
+        self._cancel_drag()
         self.busy = True
         self._update_buttons()
         self.status.configure(text=status)

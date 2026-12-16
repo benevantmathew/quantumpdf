@@ -34,6 +34,10 @@ edits combine the selected documents into one PDF. Click a thumbnail in the
 scrollable page strip to select a page. The controls on the right delete the
 selected page or rotate it by +90°, −90°, +180°, or −180°.
 
+Drag a thumbnail to an insertion marker in the strip to reorder it. Hold near
+either edge to scroll to off-screen pages. Right-click a thumbnail or the page
+preview to move that page to the front or back of the document.
+
 Edit shortcuts: Delete removes the selected page, K rotates it 90° left,
 L rotates it 90° right, and Page Up / Page Down select the previous / next page.
 

@@ -81,7 +81,7 @@ class QuantumPDFApp:
         self._build_subset_tab()
         self._build_decode_tab()
         self._build_convert_tab()
-        self.edit_tab = EditTab(self._make_tab("Edit", "Preview, rotate, or delete pages and export a new PDF."),
+        self.edit_tab = EditTab(self._make_tab("Edit", "Drag thumbnails to reorder. Right-click a page to move it to the front or back."),
                                 self.ui_settings)
 
         ttk.Label(container, text=WINDOW_TITLE, style="Footer.TLabel").pack(anchor="e", pady=(8, 0))

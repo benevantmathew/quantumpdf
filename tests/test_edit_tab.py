@@ -116,6 +116,66 @@ class EditTabTests(unittest.TestCase):
         press("Delete")
         self.assertEqual([page.index for page in edit.pages], [0])
 
+    def load_single(self, count):
+        source = self.pdf("reorder.pdf", count)
+        with patch("quantumpdf.file_picker.askopenfilename", return_value=source):
+            self.widget("Single PDF").invoke()
+            self.pump(lambda: self.widget("Export PDF").instate(["!disabled"]))
+        return self.app.edit_tab
+
+    def test_context_menu_moves_clicked_page_to_front_and_back(self):
+        edit = self.load_single(4)
+        strip = edit.strip
+        self.addCleanup(lambda: getattr(edit, "page_menu", None) and edit.page_menu.unpost())
+        second = int(strip.canvasx(0))
+        from quantumpdf.gui.edit_tab import THUMB_WIDTH
+        strip.event_generate("<Button-3>", x=THUMB_WIDTH * 3 // 2 - second, y=30)
+        self.assertEqual(edit.selected, 1)
+        edit.page_menu.invoke("Move to Front")
+        edit.page_menu.unpost()
+        self.assertEqual([page.index for page in edit.pages], [1, 0, 2, 3])
+        edit.preview.event_generate("<Button-3>", x=30, y=30)
+        edit.page_menu.invoke("Move to Back")
+        edit.page_menu.unpost()
+        self.assertEqual([page.index for page in edit.pages], [0, 2, 3, 1])
+        self.assertEqual(edit.selected, 3)
+
+    def test_drag_reorders_between_sources_and_export_keeps_new_order(self):
+        from quantumpdf.gui.edit_tab import THUMB_WIDTH
+
+        first = self.pdf("first.pdf", 2)
+        second = self.pdf("second.pdf", 2)
+        output = os.path.join(self.scratch.name, "reordered.pdf")
+        export = self.widget("Export PDF")
+        with patch("quantumpdf.file_picker.askopenfilenames", return_value=(first, second)):
+            self.widget("Multiple PDFs").invoke()
+            self.pump(lambda: export.instate(["!disabled"]))
+        strip = self.app.edit_tab.strip
+        for event, x in [("<ButtonPress-1>", 20), ("<B1-Motion>", 3 * THUMB_WIDTH),
+                         ("<ButtonRelease-1>", 3 * THUMB_WIDTH)]:
+            strip.event_generate(event, x=x, y=30)
+            self.root.update()
+        with patch("quantumpdf.file_picker.asksaveasfilename", return_value=output), \
+                patch("tkinter.messagebox.showinfo") as success:
+            export.invoke()
+            self.pump(lambda: success.called)
+        with pymupdf.open(output) as pdf:
+            self.assertEqual([page.get_text().strip() for page in pdf],
+                             ["first.pdf #2", "second.pdf #1", "first.pdf #1", "second.pdf #2"])
+
+    def test_drag_scrolls_to_offscreen_pages(self):
+        edit = self.load_single(200)
+        strip = edit.strip
+        x = strip.winfo_width() - 2
+        strip.event_generate("<ButtonPress-1>", x=20, y=30)
+        strip.event_generate("<B1-Motion>", x=x, y=30)
+        self.root.update()
+        before = strip.xview()[0]
+        self.pump(lambda: strip.xview()[0] > before)
+        strip.event_generate("<ButtonRelease-1>", x=x, y=30)
+        self.assertGreater(edit.selected, 0)
+        self.assertEqual(edit.pages[edit.selected].index, 0)
+
     def test_multiple_file_picker_edit_and_prompt_on_every_export(self):
         first = self.pdf("first.pdf", 2)
         second = self.pdf("second.pdf", 2)

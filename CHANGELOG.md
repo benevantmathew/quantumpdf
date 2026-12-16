@@ -1,3 +1,9 @@
+# v1.1.0
+    16 December 2026
+    Added:
+        drag thumbnails to reorder pages, with automatic scrolling near the strip edges
+        right-click a thumbnail or preview to move the page to the front or back
+
 # v1.0.0
     15 December 2026
     Added:
